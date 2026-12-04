@@ -271,7 +271,7 @@
     injectCss();
     A.showLogin('login');
     var o = lsGet();
-    if (!(o && o.token && o.exp > Date.now())) { lsDel(); return; }
+    if (!(o && o.token && o.exp > Date.now())) { lsDel(); await A.trySso(); return; }
     A.st.token = o.token;
     busy(true, '인증 확인 중...');
     var r;
@@ -279,8 +279,28 @@
     busy(false);
     if (r && r.ok) { A.apply(r, o.token, o.exp); return; }
     A.st.token = '';
-    if (r && r.code === 'AUTH_REQUIRED') { lsDel(); return; }
+    if (r && r.code === 'AUTH_REQUIRED') { lsDel(); await A.trySso(); return; }
     A.msg('서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요 / Cannot reach server', 'err');
+  };
+
+  /* ── 직원 포털 로그인 이어받기: 실패하면 아이디·비번 화면을 그대로 둔다 ── */
+  A.trySso = async function () {
+    if (!(window.PortalSSO && typeof window.PortalSSO.getIdToken === 'function')) return false;
+    var idt = null;
+    try { idt = await window.PortalSSO.getIdToken(); } catch (e) { idt = null; }
+    if (!idt) return false;                                   // 포털에 로그인하지 않은 상태: 조용히 기존 화면
+    busy(true, '포털 계정 확인 중...');
+    var r;
+    try { r = await api({ action: 'ssoLogin', idToken: idt }); } catch (e) { r = null; }
+    busy(false);
+    if (r && r.ok && r.token && r.expiresAt) {
+      var exp = new Date(r.expiresAt).getTime();
+      if (exp > Date.now()) { A.apply(r, r.token, exp); return true; }
+    }
+    if (r && r.code === 'SSO_NOT_LINKED') A.msg('포털 계정이 정비관리 계정과 아직 연결되지 않았어요. 아이디·비밀번호로 들어가 주세요 / Portal account not linked', 'info');
+    else if (r && r.code === 'SSO_FORBIDDEN') A.msg('포털에서 이 앱을 쓸 수 없는 계정이에요 / Not allowed', 'err');
+    else if (r && r.error && r.code !== 'SSO_NOT_CONFIGURED') A.msg(r.error, 'info');
+    return false;
   };
   A.initLogin = function () { /* 구 로그인 카드 로딩 대체: 복원 로직이 화면을 그린다 */ };
 
