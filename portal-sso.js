@@ -29,7 +29,14 @@
       var un = F.onAuthStateChanged(auth, function (u) { un(); res(u || null); }, function () { res(null); });
     });
     if (!user) return null;
-    return await user.getIdToken(true); // 강제 갱신: 서버는 같은 토큰을 두 번 받지 않는다
+    var res = await user.getIdTokenResult(true); // 강제 갱신: 서버는 같은 토큰을 두 번 받지 않는다
+    /* 매일 저녁 8시 30분(한국시간) 만료: 로그인 시각이 지난 20:30 보다 앞서면 이어받지 않고 포털 로그인도 끊는다.
+       (ha-bridge.js 와 같은 규칙. 이 파일은 먼저 로드되므로 규칙을 여기에도 둔다.) */
+    var KST = 9 * 3600000, DAY = 86400000, k = Number(res.claims.auth_time) * 1000 + KST, c = Math.floor(k / DAY) * DAY + 20.5 * 3600000;
+    if (k >= c) c += DAY;
+    var now = Math.max(Date.now(), Number(res.claims.iat) * 1000 || 0);
+    if (!(k > KST) || now >= c - KST) { try { await F.signOut(auth); } catch (e) { /* 이미 로그아웃 */ } return null; }
+    return res.token;
   }
 
   window.PortalSSO = {
