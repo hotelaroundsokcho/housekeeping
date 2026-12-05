@@ -204,8 +204,11 @@
 
   /* ── 로그인 성공 처리: 기존 submitLogin 과 동일한 상태 세팅 ── */
   A.apply = function (r, token, expMs) {
-    A.st = { token: token, exp: expMs, id: r.id || '', name: r.name, role: r.role, isOwner: !!r.isOwner, rank: r.rank || '', canApprove: !!(r.canApprove || r.isOwner), mustChange: !!r.mustChange };
-    lsSet({ token: token, exp: expMs });
+    /* 로그인 시각: 같은 토큰을 복원하는 경우 처음 로그인한 시각을 유지한다 (매일 20:30 만료 판정용) */
+    var prev = lsGet();
+    var at = (prev && prev.token === token && prev.at) ? prev.at : Date.now();
+    A.st = { token: token, exp: expMs, at: at, id: r.id || '', name: r.name, role: r.role, isOwner: !!r.isOwner, rank: r.rank || '', canApprove: !!(r.canApprove || r.isOwner), mustChange: !!r.mustChange };
+    lsSet({ token: token, exp: expMs, at: at });
     /* 임시 비밀번호로 로그인한 계정: 비밀번호를 바꾸기 전에는 앱에 들어가지 못한다 (서버도 me·changePassword·logout 외 모두 차단) */
     if (A.st.mustChange) { A.forceChange(r); return; }
     A.enter(r);
@@ -277,7 +280,18 @@
     var r;
     try { r = await api({ action: 'me' }); } catch (e) { r = { ok: false, error: String(e) }; }
     busy(false);
-    if (r && r.ok) { A.apply(r, o.token, o.exp); return; }
+    if (r && r.ok) {
+      /* 매일 저녁 8시 30분(한국시간) 만료: 어제 이전에 로그인한 직원 세션은 PC를 켜는 순간 버린다. 로그인 시각이 없는 이전 세션도 같다. 메이드는 제외 */
+      var C = window.HaBridge && window.HaBridge.cutoff;
+      if (C && r.role !== 'maid' && C.expired(o.at || 0, Date.now())) {
+        try { api({ action: 'logout', token: o.token }); } catch (e) {}
+        A.st.token = ''; lsDel();
+        var ok = await A.trySso();
+        if (!ok) A.msg(C.MSG, 'info');
+        return;
+      }
+      A.apply(r, o.token, o.exp); return;
+    }
     A.st.token = '';
     if (r && r.code === 'AUTH_REQUIRED') { lsDel(); await A.trySso(); return; }
     A.msg('서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요 / Cannot reach server', 'err');
@@ -302,6 +316,18 @@
     else if (r && r.error && r.code !== 'SSO_NOT_CONFIGURED') A.msg(r.error, 'info');
     return false;
   };
+  /* 앱을 켜 둔 채 20:30 이 지나는 경우, 그리고 절전에서 깨어난 경우를 잡는다 (메이드 제외) */
+  A.dailyCheck = function () {
+    var C = window.HaBridge && window.HaBridge.cutoff;
+    if (!C || !A.st.token || A.st.role === 'maid' || !A.st.at) return;
+    if (!C.expired(A.st.at, Date.now())) return;
+    try { logout(); } catch (e) {}
+    setTimeout(function () { A.msg(C.MSG, 'info'); }, 0);
+  };
+  setInterval(A.dailyCheck, 30000);
+  document.addEventListener('visibilitychange', A.dailyCheck);
+  window.addEventListener('focus', A.dailyCheck);
+  window.addEventListener('pageshow', A.dailyCheck);
   A.initLogin = function () { /* 구 로그인 카드 로딩 대체: 복원 로직이 화면을 그린다 */ };
 
   /* ── 계정 버튼 / 패널 ── */
