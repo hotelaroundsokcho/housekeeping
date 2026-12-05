@@ -53,6 +53,7 @@
     setTimeout(function () { denying = false; A.msg('세션이 만료되었습니다. 다시 로그인하세요 / Session expired', 'err'); }, 0);
   };
   A.clear = function () {
+    A.lastRole = A.st && A.st.role || A.lastRole || '';
     A.st = { token: '', exp: 0, id: '', name: '', role: '', isOwner: false, rank: '', canApprove: false, mustChange: false };
     A.pending = 0;
     var fc = document.getElementById('authForce'); if (fc) fc.parentNode.removeChild(fc);
@@ -62,9 +63,15 @@
   /* logout() 시작부에서 호출: 서버 세션 폐기 후 화면 초기화 */
   A.onLogout = function () {
     var tok = A.st.token;
+    var role = A.st.role || A.lastRole || '';
+    var why = A.reason || '';
+    A.reason = '';
     if (tok) { try { api({ action: 'logout', token: tok }); } catch (e) {} }
     A.clear();
     A.unmount();
+    A.lastRole = '';
+    /* 직원(메이드 제외)이 로그아웃·만료되면 직원 포털로 보낸다. 주소에 ?direct=1 이 있으면 이 화면의 로그인을 그대로 쓴다(비상 접속). */
+    if (role && role !== 'maid' && window.HaBridge && window.HaBridge.toPortal(why)) return;
     setTimeout(function () { A.showLogin('login'); }, 0);
   };
 
@@ -287,7 +294,7 @@
         try { api({ action: 'logout', token: o.token }); } catch (e) {}
         A.st.token = ''; lsDel();
         var ok = await A.trySso();
-        if (!ok) A.msg(C.MSG, 'info');
+        if (!ok) { if (window.HaBridge.toPortal('cut')) return; A.msg(C.MSG, 'info'); }
         return;
       }
       A.apply(r, o.token, o.exp); return;
@@ -321,6 +328,7 @@
     var C = window.HaBridge && window.HaBridge.cutoff;
     if (!C || !A.st.token || A.st.role === 'maid' || !A.st.at) return;
     if (!C.expired(A.st.at, Date.now())) return;
+    A.reason = 'cut';
     try { logout(); } catch (e) {}
     setTimeout(function () { A.msg(C.MSG, 'info'); }, 0);
   };
