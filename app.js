@@ -2348,3 +2348,12 @@ new ResizeObserver(function(){syncBatchBarPadding();}).observe(_bb);
     if(e.key==='Escape'&&rm&&rm.classList.contains('open'))closeRoomModal();
   });
 })();
+
+/* 직원 포털 연동: 직원 조작을 포털에 알리고, 포털이 로그아웃하면 이 앱도 로그아웃한다.
+   메이드 계정은 포털과 무관하므로 제외한다(공용 기기에서 포털 로그아웃이 메이드 화면을 끊지 않게). */
+if (window.HaBridge) {
+  window.HaBridge.init({
+    isActive: function () { return !!(window.AUTH && AUTH.st && AUTH.st.token && AUTH.st.role && AUTH.st.role !== 'maid'); },
+    onPortalLogout: function () { logout(); }
+  });
+}
