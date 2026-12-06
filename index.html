@@ -521,6 +521,20 @@ button:focus-visible,.room-card:focus-visible,.stat-card:focus-visible,.lang-pic
 html[lang="mn"] .hk-row{flex-wrap:wrap;row-gap:2px;}
 html[lang="mn"] .hk-row-st{flex-basis:100%;padding-left:76px;}
 html[lang="mn"] .hk-row-sub{flex:1 1 0;}
+/* 오늘 배정 계획(DailyPlan): 종류 태그·순서 — 상태 색과 겹치지 않게 잉크 단색/외곽선/점선으로 구분 */
+.hk-kind{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;margin-right:8px;border:1.5px solid transparent;}
+.hk-kind.k-turnover{background:var(--ink);color:#fff;border-color:var(--ink);}
+.hk-kind.k-checkoutOnly{background:transparent;color:var(--ink);border-color:var(--ink);}
+.hk-kind.k-arrivalOnly{background:transparent;color:var(--text2);border-style:dashed;border-color:var(--text2);}
+.hk-ord{width:28px;height:28px;border-radius:50%;background:var(--surface2);color:var(--ink);font-family:var(--font-num);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;}
+.hk-row.has-kind{flex-wrap:wrap;row-gap:4px;}
+.hk-row.has-kind .hk-row-st{flex-basis:100%;padding-left:76px;flex-wrap:wrap;row-gap:4px;}
+.hk-row.has-ord .hk-row-st{padding-left:116px;}
+.hk-st-in{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.hk-next-plan{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.hk-next-plan .hk-kind{font-size:13px;padding:4px 11px;margin-right:0;}
+.hk-next-ord{font-size:13px;font-weight:800;color:var(--text2);}
+@media(max-width:360px){.hk-row.has-ord .hk-row-st{padding-left:40px;}.hk-row.has-kind:not(.has-ord) .hk-row-st{padding-left:0;}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -575,6 +589,7 @@ html[lang="mn"] .hk-row-sub{flex:1 1 0;}
 </div>
 <div class="toolbar">
 <button class="select-mode-btn" id="batchModeBtn" style="display:none" onclick="toggleBatchMode()">일괄 작업</button>
+<button class="select-mode-btn" id="autoAssignBtn" style="display:none" onclick="openAutoAssign()">자동 배정</button>
 <button class="maid-mgmt-btn" id="settingsBtn" style="display:none" onclick="openSettingsModal()">설정 / Settings</button>
 <a class="maid-mgmt-btn link-btn" id="rsvConsoleLink" href="https://hotelaroundsokcho.github.io/ops-desk-7k3/" target="rsv-console" rel="noopener noreferrer" aria-label="예약 인입 콘솔 열기 (새 탭)">예약 콘솔 ↗</a>
 </div>
@@ -763,7 +778,8 @@ html[lang="mn"] .hk-row-sub{flex:1 1 0;}
 <script src="portal-sso.js?v=20261205b"></script>
 <script src="auth.js?v=20261205b"></script>
 <script src="ha-bridge.js?v=20261205d"></script>
-<script src="app.js?v=20261205a"></script>
+<script src="app.js?v=20261206a"></script>
+<script src="autoassign.js?v=20261206a"></script>
 <script src="attendance.js?v=v33"></script>
 </body>
 </html>
