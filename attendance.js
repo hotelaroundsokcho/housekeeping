@@ -14,18 +14,21 @@
       lunchQ: '오늘 점심을 드시나요?', yes: '먹어요', no: '안 먹어요', lunchSet: '점심: 먹어요', lunchNo: '점심: 안 먹어요', lunchNone: '아직 선택하지 않았어요',
       deadline: '점심 선택은 13:00까지 바꿀 수 있어요', lateWarn: '13:00 이후라 점심은 \'안 먹어요\'로 기록됩니다', locked: '점심 선택이 마감되었어요 (13:00)',
       start: '정비 시작하기', later: '나중에 하고 정비 시작', retry: '다시 시도', out: '로그아웃',
-      errNet: '출근 기록 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', errMap: '출근 명단에 연결되지 않은 계정이에요. 총지배인에게 알려 주세요.', errGen: '처리하지 못했어요. 다시 시도해 주세요.', already: '이미 출근 처리되어 있어요' },
+      errNet: '출근 기록 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', errMap: '출근 명단에 연결되지 않은 계정이에요. 총지배인에게 알려 주세요.', errGen: '처리하지 못했어요. 다시 시도해 주세요.', already: '이미 출근 처리되어 있어요',
+      errDevNew: '이 폰은 아직 승인되지 않았어요. 스탭에게 새 폰 승인을 요청해 주세요. 요청은 이미 전달됐어요.', errDevTok: '폰 정보를 읽지 못했어요. 시크릿 모드를 끄고 다시 열어 주세요.' },
     en: { title: 'Today\'s shift', s1: 'Check in', s2: 'Lunch', s3: 'Start work', btnIn: 'Check in', checking: 'Checking…', done: 'Checked in', at: 'Checked in at',
       lunchQ: 'Will you have lunch today?', yes: 'Yes', no: 'No', lunchSet: 'Lunch: Yes', lunchNo: 'Lunch: No', lunchNone: 'Not chosen yet',
       deadline: 'You can change lunch until 13:00', lateWarn: 'After 13:00, lunch is recorded as "No"', locked: 'Lunch choice is closed (13:00)',
       start: 'Start work', later: 'Later — start work', retry: 'Try again', out: 'Sign out',
-      errNet: 'Could not reach the attendance server. Please try again shortly.', errMap: 'This account is not linked to the attendance roster. Please tell the General Manager.', errGen: 'Something went wrong. Please try again.', already: 'Already checked in' },
+      errNet: 'Could not reach the attendance server. Please try again shortly.', errMap: 'This account is not linked to the attendance roster. Please tell the General Manager.', errGen: 'Something went wrong. Please try again.', already: 'Already checked in',
+      errDevNew: 'This phone is not approved yet. Please ask staff to approve it. Your request has been sent.', errDevTok: 'Could not read this phone. Turn off private mode and open the page again.' },
     /* 몽골어: 현장 확인 필요 (검수 전 초안) */
     mn: { title: 'Өнөөдрийн ажил', s1: 'Ирц', s2: 'Үдийн хоол', s3: 'Ажил эхлэх', btnIn: 'Ирлээ', checking: 'Шалгаж байна…', done: 'Ирц бүртгэгдлээ', at: 'Ирсэн цаг',
       lunchQ: 'Өнөөдөр үдийн хоол идэх үү?', yes: 'Идэнэ', no: 'Идэхгүй', lunchSet: 'Үдийн хоол: Идэнэ', lunchNo: 'Үдийн хоол: Идэхгүй', lunchNone: 'Сонгоогүй байна',
       deadline: 'Үдийн хоолыг 13:00 хүртэл өөрчилж болно', lateWarn: '13:00-ээс хойш үдийн хоол «Идэхгүй» гэж бүртгэгдэнэ', locked: 'Үдийн хоолын сонголт хаагдсан (13:00)',
       start: 'Ажил эхлэх', later: 'Дараа нь — ажил эхлэх', retry: 'Дахин оролдох', out: 'Гарах',
-      errNet: 'Ирцийн сервертэй холбогдож чадсангүй. Дахин оролдоно уу.', errMap: 'Энэ бүртгэл ирцийн жагсаалттай холбогдоогүй байна. Ерөнхий менежерт мэдэгдээрэй.', errGen: 'Алдаа гарлаа. Дахин оролдоно уу.', already: 'Ирц аль хэдийн бүртгэгдсэн' }
+      errNet: 'Ирцийн сервертэй холбогдож чадсангүй. Дахин оролдоно уу.', errMap: 'Энэ бүртгэл ирцийн жагсаалттай холбогдоогүй байна. Ерөнхий менежерт мэдэгдээрэй.', errGen: 'Алдаа гарлаа. Дахин оролдоно уу.', already: 'Ирц аль хэдийн бүртгэгдсэн',
+      errDevNew: 'Энэ утас хараахан зөвшөөрөгдөөгүй байна. Ажилтнаас зөвшөөрүүлнэ үү. Хүсэлт илгээгдсэн.', errDevTok: 'Утасны мэдээллийг уншиж чадсангүй. Хувийн горимыг унтрааж, дахин нээнэ үү.' }
   };
 
   var inflight = null;
@@ -47,8 +50,19 @@
       localStorage.setItem(DEV_KEY, v); return v;
     } catch (e) { return ''; }
   }
+  /* 승인 기기 확인용 값: 출근앱(attendance-app)과 같은 도메인이라 같은 저장 키를 공유한다.
+     서버에는 이 값의 해시만 남는다. 저장소가 막혀 있으면 빈 값을 보내고, 서버가 안내 문구를 돌려준다. */
+  var APPROVAL_KEY = 'attn_device_token';
+  function approvalToken() {
+    try {
+      var v = localStorage.getItem(APPROVAL_KEY);
+      if (v && /^[A-Za-z0-9_\-]{8,64}$/.test(v)) return v;
+      v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(16).slice(2));
+      localStorage.setItem(APPROVAL_KEY, v); return v;
+    } catch (e) { return ''; }
+  }
   function call(action, extra) {
-    var p = { action: action, deviceId: deviceId(), ua: String(navigator.userAgent || '').slice(0, 120) };
+    var p = { action: action, deviceId: deviceId(), deviceToken: approvalToken(), ua: String(navigator.userAgent || '').slice(0, 120) };
     for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) p[k] = extra[k];
     return api(p); // api() 가 토큰을 붙인다. 이름/ID 는 보내지 않는다(서버가 토큰으로 확정)
   }
@@ -100,11 +114,13 @@
   function errText(r) {
     if (!r) return bi('errGen');
     if (r.code === 'ATT_NOT_MAPPED' || r.code === 'ATT_MAID_INACTIVE') return bi('errMap');
+    if (r.code === 'DEVICE_NOT_APPROVED') return bi('errDevNew');
+    if (r.code === 'DEVICE_REQUIRED') return bi('errDevTok');
     if (r.code === 'ATT_UNAVAILABLE' || /Failed to fetch|NetworkError|timeout/i.test(String(r.error || ''))) return bi('errNet');
     return bi('errGen');
   }
   function isSoftFail(r) { // 서버 쪽 문제: 정비 업무를 막지 않는다
-    return !!r && !r.ok && r.code !== 'AUTH_REQUIRED' && r.code !== 'NOT_CHECKED_IN' && r.code !== 'LUNCH_LOCKED' && r.code !== 'ALREADY_CHECKED_IN' && r.code !== 'BAD_LUNCH';
+    return !!r && !r.ok && r.code !== 'AUTH_REQUIRED' && r.code !== 'NOT_CHECKED_IN' && r.code !== 'LUNCH_LOCKED' && r.code !== 'ALREADY_CHECKED_IN' && r.code !== 'BAD_LUNCH' && r.code !== 'DEVICE_NOT_APPROVED' && r.code !== 'DEVICE_REQUIRED';   // 기기 거절은 '나중에' 로 건너뛸 수 없다
   }
 
   /* ── 게이트 ── */

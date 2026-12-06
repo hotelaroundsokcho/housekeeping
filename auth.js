@@ -30,6 +30,16 @@
   A.pre = function (id, pw) { return A.sha('hk:' + String(id).toLowerCase() + ':' + pw); };
 
   /* ── 출근 명단 연동 결과 안내 (서버 응답의 att). 연동 미설정(ATT_BOOK_ID_NOT_SET)이면 아무것도 보이지 않는다 ── */
+  function devNotice(dev) {
+    if (!dev) return;
+    if (dev.ok === false) {
+      alert(dev.code === 'DEV_NOT_LINKED'
+        ? '출근 명단 연결이 끝나지 않아 폰 등록을 보류했습니다.\n연결한 뒤 \'기기 요청\' 탭에서 승인하세요.\n(계정 처리는 완료되었습니다)'
+        : '폰 등록에 실패했습니다 (' + (dev.code || '알 수 없음') + ').\n\'기기 요청\' 탭에서 다시 승인하세요.\n(계정 처리는 완료되었습니다)');
+    } else if (dev.state === 'APPROVED' && dev.replaced) {
+      alert('이 메이드의 기존 승인 폰이 가입 때 보낸 폰으로 교체되었습니다.');
+    }
+  }
   function attNotice(att) {
     if (!att || att.ok !== false || att.code === 'ATT_BOOK_ID_NOT_SET') return;
     var msg;
@@ -87,6 +97,58 @@
     (kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return el;
   }
+  /* ── 몽골어 병기 (한국어 / English / Монгол). 몽골어는 현장 확인 전 초안 ── */
+  var MN = {
+  "8자 이상 / 8+ characters": "8-аас дээш тэмдэгт",
+  "가입 신청 / Request access": "Бүртгүүлэх хүсэлт илгээх",
+  "가입 신청 / Sign up": "Бүртгүүлэх",
+  "가입 신청이 접수되었습니다. 승인 후 로그인할 수 있습니다. / Request received. Sign in after approval.": "Хүсэлт хүлээн авлаа. Зөвшөөрсний дараа нэвтэрнэ үү.",
+  "로그인 / Sign in": "Нэвтрэх",
+  "로그인 실패 / Sign-in failed": "Нэвтэрч чадсангүй",
+  "모든 항목을 입력하세요 / Fill in all fields": "Бүх талбарыг бөглөнө үү",
+  "변경 실패 / Failed": "Өөрчилж чадсангүй",
+  "본명 / Full name": "Бүтэн нэр",
+  "비밀번호 / Password": "Нууц үг",
+  "비밀번호 변경 / Change password": "Нууц үг солих",
+  "비밀번호 확인 / Confirm password": "Нууц үгээ давтан оруулна уу",
+  "비밀번호 확인 / Confirm": "Нууц үг давтах",
+  "비밀번호 확인이 일치하지 않습니다 / Passwords do not match": "Нууц үг таарахгүй байна",
+  "비밀번호는 8자 이상이어야 합니다 / Password must be 8+ characters": "Нууц үг 8-аас дээш тэмдэгттэй байх ёстой",
+  "비밀번호에 아이디를 포함할 수 없습니다 / Must not contain the ID": "Нууц үгэнд нэвтрэх нэрийг оруулж болохгүй",
+  "비밀번호에 아이디를 포함할 수 없습니다 / Password must not contain the ID": "Нууц үгэнд нэвтрэх нэрийг оруулж болохгүй",
+  "새 비밀번호 (8자 이상) / New password": "Шинэ нууц үг (8-аас дээш тэмдэгт)",
+  "새 비밀번호 확인 / Confirm": "Шинэ нууц үг давтах",
+  "새 비밀번호 확인이 일치하지 않습니다 / Passwords do not match": "Шинэ нууц үг таарахгүй байна",
+  "새 비밀번호는 8자 이상이어야 합니다 / 8+ characters": "Шинэ нууц үг 8-аас дээш тэмдэгттэй байх ёстой",
+  "신청 실패 / Failed": "Хүсэлт илгээж чадсангүй",
+  "지금 쓰는 이 폰으로 신청하세요. 승인되면 이 폰이 출근에 사용됩니다. / Apply from the phone you will use. After approval, this phone is used for check-in.": "Өөрийн ашиглах утсаараа хүсэлт илгээнэ үү. Зөвшөөрсний дараа энэ утсаар ирцээ бүртгүүлнэ.",
+  "신청 후 관리자 승인이 완료되어야 이용할 수 있습니다. / You can sign in after approval.": "Хүсэлт илгээсний дараа менежер зөвшөөрөх хүртэл нэвтэрч болохгүй.",
+  "아이디 / ID (영문 소문자·숫자·_ 4~20)": "Нэвтрэх нэр (жижиг латин үсэг, тоо, _ ; 4–20)",
+  "아이디 / ID": "Нэвтрэх нэр",
+  "아이디는 영문 소문자·숫자·밑줄 4~20자입니다 / ID: 4-20 chars (a-z, 0-9, _)": "Нэвтрэх нэр: жижиг латин үсэг, тоо, _ ; 4–20 тэмдэгт",
+  "아이디와 비밀번호를 입력하세요 / Enter ID and password": "Нэвтрэх нэр, нууц үгээ оруулна уу",
+  "임시 비밀번호 / Temporary password": "Түр нууц үг",
+  "임시 비밀번호를 입력하세요 / Enter the temporary password": "Түр нууц үгээ оруулна уу",
+  "임시 비밀번호와 다른 비밀번호를 입력하세요 / Must differ from the temporary password": "Түр нууц үгээс өөр нууц үг оруулна уу"
+};
+  var MN_SRV = {
+  "이미 사용 중인 아이디입니다": "Энэ нэвтрэх нэр аль хэдийн ашиглагдаж байна",
+  "이미 등록된 이름입니다. 관리자에게 문의하세요": "Энэ нэр бүртгэгдсэн байна. Менежертэй холбогдоно уу",
+  "사용할 수 없는 아이디입니다": "Энэ нэвтрэх нэрийг ашиглах боломжгүй"
+};
+  function tr(s) { var m = MN[s]; return m ? s + ' / ' + m : s; }
+  function trSrv(s) { var m = MN_SRV[String(s || '').trim()]; return m ? s + ' / ' + m : s; }
+
+  /* 승인 기기 확인용 값: 출근앱과 같은 도메인이라 같은 저장 키를 공유한다. 서버에는 이 값의 해시만 남는다. */
+  A.devToken = function () {
+    try {
+      var v = localStorage.getItem('attn_device_token');
+      if (v && /^[A-Za-z0-9_\-]{8,64}$/.test(v)) return v;
+      v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(16).slice(2));
+      localStorage.setItem('attn_device_token', v); return v;
+    } catch (e) { return ''; }
+  };
+
   function busy(on, msg) {
     if (on && typeof showLoad === 'function') showLoad(msg || '처리 중...');
     if (!on && typeof hideLoad === 'function') hideLoad();
@@ -130,7 +192,7 @@
   /* ── 로그인 / 가입 화면 ── */
   A.msg = function (t, kind) {
     var el = document.getElementById('authMsg');
-    if (el) { el.className = 'auth-msg ' + (kind || ''); el.textContent = t || ''; }
+    if (el) { el.className = 'auth-msg ' + (kind || ''); el.textContent = trSrv(t || ''); }
   };
 
   A.showLogin = function (tab) {
@@ -145,29 +207,30 @@
     root.textContent = '';
 
     var tabs = h('div', { class: 'auth-tabs' }, [
-      h('button', { type: 'button', class: 'auth-tab' + (A.tab === 'login' ? ' on' : ''), text: '로그인 / Sign in', onclick: function () { A.showLogin('login'); } }),
-      h('button', { type: 'button', class: 'auth-tab' + (A.tab === 'register' ? ' on' : ''), text: '가입 신청 / Sign up', onclick: function () { A.showLogin('register'); } })
+      h('button', { type: 'button', class: 'auth-tab' + (A.tab === 'login' ? ' on' : ''), text: tr('로그인 / Sign in'), onclick: function () { A.showLogin('login'); } }),
+      h('button', { type: 'button', class: 'auth-tab' + (A.tab === 'register' ? ' on' : ''), text: tr('가입 신청 / Sign up'), onclick: function () { A.showLogin('register'); } })
     ]);
     root.appendChild(tabs);
 
     var fId = h('input', { type: 'text', id: 'authId', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', maxlength: '20', placeholder: 'abc1234' });
-    var fPw = h('input', { type: 'password', id: 'authPw', autocomplete: A.tab === 'login' ? 'current-password' : 'new-password', placeholder: A.tab === 'login' ? '비밀번호 / Password' : '8자 이상 / 8+ characters' });
+    var fPw = h('input', { type: 'password', id: 'authPw', autocomplete: A.tab === 'login' ? 'current-password' : 'new-password', placeholder: A.tab === 'login' ? tr('비밀번호 / Password') : tr('8자 이상 / 8+ characters') });
     var group = function (label, input) { return h('div', { class: 'form-group' }, [h('label', { text: label }), input]); };
 
     if (A.tab === 'register') {
-      var fName = h('input', { type: 'text', id: 'authName', autocomplete: 'name', maxlength: '30', placeholder: '본명 / Full name' });
-      var fPw2 = h('input', { type: 'password', id: 'authPw2', autocomplete: 'new-password', placeholder: '비밀번호 확인 / Confirm' });
-      root.appendChild(group('본명 / Full name', fName));
-      root.appendChild(group('아이디 / ID (영문 소문자·숫자·_ 4~20)', fId));
-      root.appendChild(group('비밀번호 / Password', fPw));
-      root.appendChild(group('비밀번호 확인 / Confirm password', fPw2));
-      root.appendChild(h('div', { class: 'auth-note', text: '신청 후 관리자 승인이 완료되어야 이용할 수 있습니다. / You can sign in after approval.' }));
-      root.appendChild(h('button', { type: 'button', class: 'btn-primary', id: 'authSubmit', text: '가입 신청 / Request access', onclick: A.submitRegister }));
+      var fName = h('input', { type: 'text', id: 'authName', autocomplete: 'name', maxlength: '30', placeholder: tr('본명 / Full name') });
+      var fPw2 = h('input', { type: 'password', id: 'authPw2', autocomplete: 'new-password', placeholder: tr('비밀번호 확인 / Confirm') });
+      root.appendChild(group(tr('본명 / Full name'), fName));
+      root.appendChild(group(tr('아이디 / ID (영문 소문자·숫자·_ 4~20)'), fId));
+      root.appendChild(group(tr('비밀번호 / Password'), fPw));
+      root.appendChild(group(tr('비밀번호 확인 / Confirm password'), fPw2));
+      root.appendChild(h('div', { class: 'auth-note', text: tr('신청 후 관리자 승인이 완료되어야 이용할 수 있습니다. / You can sign in after approval.') }));
+      root.appendChild(h('div', { class: 'auth-note', text: tr('지금 쓰는 이 폰으로 신청하세요. 승인되면 이 폰이 출근에 사용됩니다. / Apply from the phone you will use. After approval, this phone is used for check-in.') }));
+      root.appendChild(h('button', { type: 'button', class: 'btn-primary', id: 'authSubmit', text: tr('가입 신청 / Request access'), onclick: A.submitRegister }));
       [fName, fId, fPw, fPw2].forEach(function (el) { el.addEventListener('keydown', function (e) { if (e.key === 'Enter') A.submitRegister(); }); });
     } else {
-      root.appendChild(group('아이디 / ID', fId));
-      root.appendChild(group('비밀번호 / Password', fPw));
-      root.appendChild(h('button', { type: 'button', class: 'btn-primary', id: 'authSubmit', text: '로그인 / Sign in', onclick: A.submitLogin }));
+      root.appendChild(group(tr('아이디 / ID'), fId));
+      root.appendChild(group(tr('비밀번호 / Password'), fPw));
+      root.appendChild(h('button', { type: 'button', class: 'btn-primary', id: 'authSubmit', text: tr('로그인 / Sign in'), onclick: A.submitLogin }));
       [fId, fPw].forEach(function (el) { el.addEventListener('keydown', function (e) { if (e.key === 'Enter') A.submitLogin(); }); });
     }
     root.appendChild(h('div', { class: 'auth-msg', id: 'authMsg' }));
@@ -177,26 +240,26 @@
 
   A.submitRegister = async function () {
     var name = val('authName').trim(), id = val('authId').trim().toLowerCase(), pw = val('authPw'), pw2 = val('authPw2');
-    if (!name || !id || !pw) return A.msg('모든 항목을 입력하세요 / Fill in all fields', 'err');
-    if (!/^[a-z0-9_]{4,20}$/.test(id)) return A.msg('아이디는 영문 소문자·숫자·밑줄 4~20자입니다 / ID: 4-20 chars (a-z, 0-9, _)', 'err');
-    if (pw.length < 8) return A.msg('비밀번호는 8자 이상이어야 합니다 / Password must be 8+ characters', 'err');
-    if (pw.toLowerCase().indexOf(id) !== -1) return A.msg('비밀번호에 아이디를 포함할 수 없습니다 / Password must not contain the ID', 'err');
-    if (pw !== pw2) return A.msg('비밀번호 확인이 일치하지 않습니다 / Passwords do not match', 'err');
+    if (!name || !id || !pw) return A.msg(tr('모든 항목을 입력하세요 / Fill in all fields'), 'err');
+    if (!/^[a-z0-9_]{4,20}$/.test(id)) return A.msg(tr('아이디는 영문 소문자·숫자·밑줄 4~20자입니다 / ID: 4-20 chars (a-z, 0-9, _)'), 'err');
+    if (pw.length < 8) return A.msg(tr('비밀번호는 8자 이상이어야 합니다 / Password must be 8+ characters'), 'err');
+    if (pw.toLowerCase().indexOf(id) !== -1) return A.msg(tr('비밀번호에 아이디를 포함할 수 없습니다 / Password must not contain the ID'), 'err');
+    if (pw !== pw2) return A.msg(tr('비밀번호 확인이 일치하지 않습니다 / Passwords do not match'), 'err');
     busy(true, '신청 중...');
     try {
-      var r = await api({ action: 'register', name: name, id: id, password: await A.pre(id, pw) });
+      var r = await api({ action: 'register', name: name, id: id, password: await A.pre(id, pw), deviceToken: A.devToken(), ua: String(navigator.userAgent || '').slice(0, 120) });
       busy(false);
       if (r && r.ok) {
         A.showLogin('login');
         var idEl = document.getElementById('authId'); if (idEl) idEl.value = id;
-        A.msg('가입 신청이 접수되었습니다. 승인 후 로그인할 수 있습니다. / Request received. Sign in after approval.', 'ok');
-      } else A.msg((r && r.error) || '신청 실패 / Failed', 'err');
+        A.msg(tr('가입 신청이 접수되었습니다. 승인 후 로그인할 수 있습니다. / Request received. Sign in after approval.'), 'ok');
+      } else A.msg((r && r.error) || tr('신청 실패 / Failed'), 'err');
     } catch (e) { busy(false); A.msg(String(e.message || e), 'err'); }
   };
 
   A.submitLogin = async function () {
     var id = val('authId').trim().toLowerCase(), pw = val('authPw');
-    if (!id || !pw) return A.msg('아이디와 비밀번호를 입력하세요 / Enter ID and password', 'err');
+    if (!id || !pw) return A.msg(tr('아이디와 비밀번호를 입력하세요 / Enter ID and password'), 'err');
     busy(true, '인증 중...');
     try {
       var r = await api({ action: 'login', id: id, password: await A.pre(id, pw) });
@@ -204,8 +267,8 @@
       if (r && r.ok) {
         var pwEl = document.getElementById('authPw'); if (pwEl) pwEl.value = '';
         A.apply(r, r.token, new Date(r.expiresAt).getTime());
-      } else if (r && r.code === 'PENDING') A.msg(r.error + ' / Waiting for approval', 'info');
-      else A.msg((r && r.error) || '로그인 실패 / Sign-in failed', 'err');
+      } else if (r && r.code === 'PENDING') A.msg(r.error + ' / Waiting for approval / Зөвшөөрөл хүлээж байна', 'info');
+      else A.msg((r && r.error) || tr('로그인 실패 / Sign-in failed'), 'err');
     } catch (e) { busy(false); A.msg(String(e.message || e), 'err'); }
   };
 
@@ -237,18 +300,18 @@
     var old = document.getElementById('authForce'); if (old) old.parentNode.removeChild(old);
     var ov = h('div', { id: 'authForce', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'authForceT' });
     var box = h('div', { class: 'auth-force-box' });
-    var cur = h('input', { type: 'password', autocomplete: 'current-password', placeholder: '임시 비밀번호 / Temporary password' });
-    var n1 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: '새 비밀번호 (8자 이상) / New password' });
-    var n2 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: '새 비밀번호 확인 / Confirm' });
+    var cur = h('input', { type: 'password', autocomplete: 'current-password', placeholder: tr('임시 비밀번호 / Temporary password') });
+    var n1 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: tr('새 비밀번호 (8자 이상) / New password') });
+    var n2 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: tr('새 비밀번호 확인 / Confirm') });
     var msg = h('div', { class: 'auth-msg', id: 'authForceMsg' });
     var set = function (t, k) { msg.className = 'auth-msg ' + (k || ''); msg.textContent = t || ''; };
-    var go2 = h('button', { type: 'button', class: 'auth-btn pri', text: '비밀번호 변경 / Change password' });
+    var go2 = h('button', { type: 'button', class: 'auth-btn pri', text: tr('비밀번호 변경 / Change password') });
     var submit = async function () {
-      if (!cur.value) return set('임시 비밀번호를 입력하세요 / Enter the temporary password', 'err');
-      if (n1.value.length < 8) return set('새 비밀번호는 8자 이상이어야 합니다 / 8+ characters', 'err');
-      if (n1.value.toLowerCase().indexOf(String(A.st.id).toLowerCase()) !== -1) return set('비밀번호에 아이디를 포함할 수 없습니다 / Must not contain the ID', 'err');
-      if (n1.value === cur.value) return set('임시 비밀번호와 다른 비밀번호를 입력하세요 / Must differ from the temporary password', 'err');
-      if (n1.value !== n2.value) return set('새 비밀번호 확인이 일치하지 않습니다 / Passwords do not match', 'err');
+      if (!cur.value) return set(tr('임시 비밀번호를 입력하세요 / Enter the temporary password'), 'err');
+      if (n1.value.length < 8) return set(tr('새 비밀번호는 8자 이상이어야 합니다 / 8+ characters'), 'err');
+      if (n1.value.toLowerCase().indexOf(String(A.st.id).toLowerCase()) !== -1) return set(tr('비밀번호에 아이디를 포함할 수 없습니다 / Must not contain the ID'), 'err');
+      if (n1.value === cur.value) return set(tr('임시 비밀번호와 다른 비밀번호를 입력하세요 / Must differ from the temporary password'), 'err');
+      if (n1.value !== n2.value) return set(tr('새 비밀번호 확인이 일치하지 않습니다 / Passwords do not match'), 'err');
       go2.disabled = true;
       busy(true, '변경 중...');
       try {
@@ -259,7 +322,7 @@
           A.st.mustChange = false;
           if (ov.parentNode) ov.parentNode.removeChild(ov);
           A.enter(r);
-        } else { go2.disabled = false; set((rr && rr.error) || '변경 실패 / Failed', 'err'); }
+        } else { go2.disabled = false; set((rr && rr.error) || tr('변경 실패 / Failed'), 'err'); }
       } catch (e) { busy(false); go2.disabled = false; set(String(e.message || e), 'err'); }
     };
     go2.addEventListener('click', submit);
@@ -398,6 +461,7 @@
       var tabs = h('div', { class: 'auth-tabs' }, [
         h('button', { type: 'button', class: 'auth-tab' + (tab === 'pending' ? ' on' : ''), text: '승인 대기' + (A.pending ? ' (' + A.pending + ')' : ''), onclick: function () { A.renderPanel('pending'); } }),
         h('button', { type: 'button', class: 'auth-tab' + (tab === 'all' ? ' on' : ''), text: '전체 계정', onclick: function () { A.renderPanel('all'); } }),
+        h('button', { type: 'button', class: 'auth-tab' + (tab === 'dev' ? ' on' : ''), text: '기기 요청', onclick: function () { A.renderPanel('dev'); } }),
         h('button', { type: 'button', class: 'auth-tab' + (tab === 'me' ? ' on' : ''), text: '내 계정', onclick: function () { A.renderPanel('me'); } })
       ]);
       if (A.st.isOwner) tabs.insertBefore(h('button', { type: 'button', class: 'auth-tab' + (tab === 'audit' ? ' on' : ''), text: '활동 기록', onclick: function () { A.renderPanel('audit'); } }), tabs.lastChild);
@@ -406,10 +470,58 @@
 
     if (tab === 'me') A.renderMe(sheet);
     else if (tab === 'audit' && A.st.isOwner) await A.renderAudit(sheet);
+    else if (tab === 'dev' && A.st.canApprove) await A.renderDevices(sheet);
     else await A.renderAccounts(sheet, tab === 'audit' ? 'pending' : tab);
 
     sheet.appendChild(h('div', { style: 'height:10px' }));
     sheet.appendChild(h('button', { type: 'button', class: 'auth-btn', text: '닫기 / Close', onclick: function () { pn.classList.remove('open'); } }));
+  };
+
+  /* ── 기기 요청: 가입 때 등록한 폰, 새 폰 요청을 승인·거절하고 확인 방식(관찰/차단)을 본다 ── */
+  A.renderDevices = async function (sheet) {
+    var holder = h('div', {});
+    sheet.appendChild(holder);
+    holder.appendChild(h('div', { class: 'auth-sub', text: '불러오는 중...' }));
+    var r = null;
+    try { r = await api({ action: 'devList' }); } catch (e) { r = null; }
+    holder.textContent = '';
+    if (!r || !r.ok) { holder.appendChild(h('div', { class: 'auth-sub', text: (r && r.error) || '불러오지 못했습니다. 잠시 후 다시 시도하세요' })); return; }
+    var label = { observe: '관찰 중 (다른 폰으로도 출근되고, 기록만 남습니다)', enforce: '차단 중 (승인된 폰으로만 출근할 수 있습니다)', off: '꺼짐' }[r.mode] || r.mode;
+    holder.appendChild(h('div', { class: 'auth-sec', text: '기기 확인 상태' }));
+    holder.appendChild(h('div', { class: 'auth-sub', text: label + (r.observeStarted ? ' · 관찰 시작 ' + r.observeStarted : '') + ' · 최근 14일 미승인 폰 기록 ' + r.unknownLast14d + '건' }));
+    if (A.st.isOwner) {
+      var modes = h('div', { class: 'ctl' });
+      [['observe', '관찰로'], ['enforce', '차단으로'], ['off', '끄기']].forEach(function (m) {
+        if (m[0] === r.mode) return;
+        modes.appendChild(h('button', { type: 'button', class: 'auth-btn' + (m[0] === 'enforce' ? ' dng' : ''), text: m[1], onclick: async function () {
+          var warn = m[0] === 'enforce' ? '승인되지 않은 폰은 출근이 거절됩니다.\n최근 14일 미승인 폰 기록이 ' + r.unknownLast14d + '건 있습니다. 정말 차단으로 바꿉니까?' : '확인 방식을 바꿉니까?';
+          if (!confirm(warn)) return;
+          var rr = await api({ action: 'devSetMode', mode: m[0] });
+          if (rr && rr.ok) A.renderPanel('dev'); else alert((rr && rr.error) || '실패');
+        } }));
+      });
+      holder.appendChild(modes);
+    }
+    holder.appendChild(h('div', { class: 'auth-sec', text: '승인 대기 폰' }));
+    if (!r.rows.length) holder.appendChild(h('div', { class: 'auth-sub', text: '승인 대기 중인 폰이 없습니다.' }));
+    r.rows.forEach(function (d) {
+      var row = h('div', { class: 'auth-row' });
+      row.appendChild(h('div', { class: 't', text: (d.maidName || d.accountId || d.maidId || '?') }));
+      row.appendChild(h('div', { class: 's', text: (d.status === 'signup' ? '가입 때 등록한 폰' : '새 폰 요청') + ' · ' + String(d.requestedAt || '').slice(0, 16).replace('T', ' ') + ' · ' + String(d.ua || '').slice(0, 60) }));
+      var ctl = h('div', { class: 'ctl' });
+      ctl.appendChild(h('button', { type: 'button', class: 'auth-btn pri', text: '승인', onclick: async function () {
+        if (!confirm((d.maidName || '이 메이드') + ' 님의 폰을 승인합니까?\n기존에 승인된 폰이 있으면 교체됩니다.\n본인이 아는 사람인지 확인한 뒤 승인하세요.')) return;
+        var rr = await api({ action: 'devApprove', requestId: d.requestId });
+        if (rr && rr.ok) { if (rr.replaced) alert('기존 승인 폰이 이 폰으로 교체되었습니다.'); A.renderPanel('dev'); } else alert((rr && rr.error) || '실패');
+      } }));
+      ctl.appendChild(h('button', { type: 'button', class: 'auth-btn dng', text: '거절', onclick: async function () {
+        if (!confirm('이 폰 요청을 거절합니까?')) return;
+        var rr = await api({ action: 'devReject', requestId: d.requestId });
+        if (rr && rr.ok) A.renderPanel('dev'); else alert((rr && rr.error) || '실패');
+      } }));
+      row.appendChild(ctl);
+      holder.appendChild(row);
+    });
   };
 
   A.renderMe = function (sheet) {
@@ -510,7 +622,7 @@
       row.appendChild(h('div', { class: 't', text: a.name + '  (' + a.id + ')' }));
       row.appendChild(h('div', { class: 's', text: statusLabel(a.status) + (a.role ? ' · ' + roleLabel(a.role) : '') + (a.createdAt ? ' · 신청 ' + a.createdAt.slice(0, 16).replace('T', ' ') : '') + (a.lastLogin ? ' · 최근 ' + a.lastLogin.slice(0, 16).replace('T', ' ') : '') + (a.att ? ' · 출근명단 ' + (a.att === 'linked' ? '연동' : '미연동') : '') }));
       var ctl = h('div', { class: 'ctl' });
-      var done = function (r2, okMsg) { if (r2 && r2.ok) { try { if (window.syncMaids) window.syncMaids(); if (typeof loadRooms === 'function') loadRooms(true); } catch (e) { /* 목록 갱신 실패는 무시 */ } attNotice(r2.att); A.renderPanel(tab); } else alert((r2 && r2.error) || '실패'); };
+      var done = function (r2, okMsg) { if (r2 && r2.ok) { try { if (window.syncMaids) window.syncMaids(); if (typeof loadRooms === 'function') loadRooms(true); } catch (e) { /* 목록 갱신 실패는 무시 */ } attNotice(r2.att); devNotice(r2.dev); A.renderPanel(tab); } else alert((r2 && r2.error) || '실패'); };
 
       if (a.status === 'pending' || a.status === 'rejected') {
         var sel = h('select', {}, rankOptions());
