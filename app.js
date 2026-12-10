@@ -55,9 +55,9 @@ function applyMaidLang(){
 
 /* ── 메이드 화면 문구 (ko/en/mn) · 러시아어 제외 ── */
 const MSTR={
-  ko:{today:'오늘 현황',next:'다음 객실',start:'정비 시작',finish:'정비 완료',inspect:'점검하기',detail:'자세히 · 메모',queue:'대기 중',done:'공실완료',empty:'배정된 객실이 없습니다',emptySub:'객실이 배정되면 여기에 표시됩니다',allDone:'모든 객실이 완료되었습니다',left:'남은 객실 {n}개',foot:'객실을 누르면 상세와 메모를 볼 수 있습니다',floor:'{n}층',double:'더블',twin:'트윈',ocean:'오션뷰',city:'시티뷰',sfx:'님',unassigned:'미배정 객실',unassignedSub:'관리자가 배정하면 알림이 옵니다',viewOnly:'배정되지 않은 객실은 볼 수만 있습니다',nAssigned:'객실 {n}개가 배정되었습니다',nUncleaned:'정비할 객실 {n}개',roomAssigned:'{n}호 배정됨',roomUncleaned:'{n}호 정비 필요'},
-  en:{today:'Today',next:'Next room',start:'Start cleaning',finish:'Finished cleaning',inspect:'Inspect',detail:'Details & notes',queue:'Up next',done:'Vacant',empty:'No rooms assigned',emptySub:'Rooms will appear here once assigned',allDone:'All rooms are done',left:'{n} rooms left',foot:'Tap a room for details and notes',floor:'Floor {n}',double:'Double',twin:'Twin',ocean:'Ocean view',city:'City view',sfx:'',unassigned:'Unassigned rooms',unassignedSub:'You will be notified when an admin assigns one',viewOnly:'Unassigned rooms are view only',nAssigned:'{n} rooms assigned to you',nUncleaned:'{n} rooms to clean',roomAssigned:'Room {n} assigned',roomUncleaned:'Room {n} needs cleaning'},
-  mn:{today:'Өнөөдөр',next:'Дараагийн өрөө',start:'Цэвэрлэгээг эхлэх',finish:'Цэвэрлэж дууслаа',inspect:'Шалгах',detail:'Дэлгэрэнгүй · тэмдэглэл',queue:'Дараагийн өрөөнүүд',done:'Дууссан',empty:'Танд өрөө оноогдоогүй байна',emptySub:'Өрөө оноогдсоны дараа энд харагдана',allDone:'Бүх өрөө дууслаа',left:'{n} өрөө үлдсэн',foot:'Дэлгэрэнгүй, тэмдэглэл харахын тулд өрөөг дарна уу',floor:'{n}-р давхар',double:'Давхар ор',twin:'Хоёр ор',ocean:'Далайн үзэмжтэй',city:'Хотын үзэмжтэй',sfx:'',unassigned:'Хуваарилаагүй өрөөнүүд',unassignedSub:'Админ хуваарилвал мэдэгдэл ирнэ',viewOnly:'Хуваарилаагүй өрөөг зөвхөн харах боломжтой',nAssigned:'{n} өрөө танд хуваарилагдлаа',nUncleaned:'Цэвэрлэх {n} өрөө',roomAssigned:'{n} өрөө хуваарилагдлаа',roomUncleaned:'{n} өрөө цэвэрлэх шаардлагатай'}
+  ko:{today:'오늘 현황',next:'다음 객실',start:'정비 시작',finish:'정비 완료',inspect:'점검하기',detail:'자세히 · 메모',queue:'대기 중',done:'공실완료',empty:'배정된 객실이 없습니다',emptySub:'객실이 배정되면 여기에 표시됩니다',allDone:'모든 객실이 완료되었습니다',left:'남은 객실 {n}개',foot:'객실을 누르면 상세와 메모를 볼 수 있습니다',floor:'{n}층',double:'더블',twin:'트윈',ocean:'오션뷰',city:'시티뷰',sfx:'님',unassigned:'미배정 객실',unassignedSub:'관리자가 배정하면 알림이 옵니다',viewOnly:'배정되지 않은 객실은 볼 수만 있습니다',kTurnover:'당일 회전',kCheckout:'퇴실',kInspect:'점검만',ord:'{n}번째',nAssigned:'객실 {n}개가 배정되었습니다',nUncleaned:'정비할 객실 {n}개',roomAssigned:'{n}호 배정됨',roomUncleaned:'{n}호 정비 필요'},
+  en:{today:'Today',next:'Next room',start:'Start cleaning',finish:'Finished cleaning',inspect:'Inspect',detail:'Details & notes',queue:'Up next',done:'Vacant',empty:'No rooms assigned',emptySub:'Rooms will appear here once assigned',allDone:'All rooms are done',left:'{n} rooms left',foot:'Tap a room for details and notes',floor:'Floor {n}',double:'Double',twin:'Twin',ocean:'Ocean view',city:'City view',sfx:'',unassigned:'Unassigned rooms',unassignedSub:'You will be notified when an admin assigns one',viewOnly:'Unassigned rooms are view only',kTurnover:'Same-day turnover',kCheckout:'Checkout',kInspect:'Inspect only',ord:'#{n}',nAssigned:'{n} rooms assigned to you',nUncleaned:'{n} rooms to clean',roomAssigned:'Room {n} assigned',roomUncleaned:'Room {n} needs cleaning'},
+  mn:{today:'Өнөөдөр',next:'Дараагийн өрөө',start:'Цэвэрлэгээг эхлэх',finish:'Цэвэрлэж дууслаа',inspect:'Шалгах',detail:'Дэлгэрэнгүй · тэмдэглэл',queue:'Дараагийн өрөөнүүд',done:'Дууссан',empty:'Танд өрөө оноогдоогүй байна',emptySub:'Өрөө оноогдсоны дараа энд харагдана',allDone:'Бүх өрөө дууслаа',left:'{n} өрөө үлдсэн',foot:'Дэлгэрэнгүй, тэмдэглэл харахын тулд өрөөг дарна уу',floor:'{n}-р давхар',double:'Давхар ор',twin:'Хоёр ор',ocean:'Далайн үзэмжтэй',city:'Хотын үзэмжтэй',sfx:'',unassigned:'Хуваарилаагүй өрөөнүүд',unassignedSub:'Админ хуваарилвал мэдэгдэл ирнэ',viewOnly:'Хуваарилаагүй өрөөг зөвхөн харах боломжтой',kTurnover:'Өнөөдөр зочин орно',kCheckout:'Зочин гарсан',kInspect:'Зөвхөн шалгах',ord:'{n}-р ээлж',nAssigned:'{n} өрөө танд хуваарилагдлаа',nUncleaned:'Цэвэрлэх {n} өрөө',roomAssigned:'{n} өрөө хуваарилагдлаа',roomUncleaned:'{n} өрөө цэвэрлэх шаардлагатай'}
 };
 const STL={
   ko:{uncleaned:'미정비',cleaning:'정비중',inspection:'인스펙션필요',vacant:'공실완료'},
@@ -75,6 +75,59 @@ function roomSub(room,short){
   if(!short){if(c[3]==='O')parts.push(ms('ocean'));else if(c[3]==='C')parts.push(ms('city'));}
   return parts.join(' · ');
 }
+/* ── 오늘 배정 계획(DailyPlan): 메이드 화면의 종류 태그·순서. 실패하거나 오늘 데이터가 없으면 기존 화면 그대로 ── */
+const DP_KIND_KEY={turnover:'kTurnover',checkoutOnly:'kCheckout',arrivalOnly:'kInspect'};
+let _dpPlan=null,_dpSig='',_dpBusy=false,_dpAt=0;
+function dpToday(){try{return new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});}catch(e){return '';}}
+function dpGet(roomNo){
+  if(!_dpPlan||!_dpPlan.date||_dpPlan.date!==dpToday())return null;
+  return _dpPlan.map[String(roomNo).trim().replace(/^0+(?=\d)/,'')]||null;
+}
+/* 순서는 계획의 담당 메이드가 지금 로그인한 메이드일 때만 의미가 있다(배정이 바뀐 객실은 태그만) */
+function dpOrder(it){
+  if(!it||!(it.order>0))return 0;
+  var me=String(S.name||'').trim().toLowerCase();
+  var owners=String(it.maid||'').split(',').map(function(n){return n.trim().toLowerCase();});
+  return me&&owners.indexOf(me)!==-1?it.order:0;
+}
+function dpKindTag(it){
+  if(!it||!DP_KIND_KEY[it.kind])return '';
+  return '<span class="hk-kind k-'+it.kind+'">'+esc(ms(DP_KIND_KEY[it.kind]))+'</span>';
+}
+async function loadDailyPlan(){
+  if(S.role!=='maid'||_dpBusy)return;
+  _dpBusy=true;
+  try{
+    var r=await api({action:'getDailyPlan'});
+    var today=dpToday();
+    if(r&&r.ok&&Array.isArray(r.items)&&r.date&&r.date===today){
+      var map={};
+      r.items.forEach(function(it){
+        if(!it||!DP_KIND_KEY[it.kind])return;
+        var no=String(it.roomNo==null?'':it.roomNo).trim().replace(/^0+(?=\d)/,'');
+        if(!no)return;
+        var o=parseInt(it.order,10);
+        map[no]={kind:it.kind,order:(isNaN(o)||o<0)?0:o,maid:String(it.maid||'')};
+      });
+      _dpPlan={date:r.date,map:map};
+    }else if(r&&r.ok){
+      _dpPlan=null;              /* 서버 날짜가 다르거나 형식이 다르면 표시하지 않음 */
+    }else if(_dpPlan&&_dpPlan.date!==today){
+      _dpPlan=null;              /* 조회 실패: 오늘 계획이면 유지, 지난 날짜면 버림 */
+    }
+    _dpAt=Date.now();
+  }catch(e){
+    if(_dpPlan&&_dpPlan.date!==dpToday())_dpPlan=null;
+  }finally{_dpBusy=false;}
+  var sig=_dpPlan?JSON.stringify(_dpPlan):'';
+  if(sig!==_dpSig){_dpSig=sig;if(S.role==='maid'&&$('app')&&$('app').style.display==='flex'){try{render();}catch(e){}}}
+}
+setInterval(function(){
+  if(S.role!=='maid'||document.hidden)return;
+  if(Date.now()-_dpAt<55000)return;
+  loadDailyPlan();
+},15000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.role==='maid'&&Date.now()-_dpAt>20000)loadDailyPlan();});
 function applyLangUi(){
   var code=curLang();
   document.documentElement.lang=code;
@@ -282,7 +335,7 @@ if(S.role==='maid'&&!MSTR[S.lang]){S.lang='';openLangPick();return;}
 applyLangUi();
 $('loginScreen').style.display='none';$('app').style.display='flex';$('app').dataset.role=S.role;
 $('headerSub').textContent=S.role==='admin'?'관리자('+S.name+')':S.name+' 님';
-['settingsBtn','maidSec','maidStatsSection','batchModeBtn'].forEach(id=>{
+['settingsBtn','maidSec','maidStatsSection','batchModeBtn','autoAssignBtn'].forEach(id=>{
 const el=$(id);if(el)el.style.display=S.role==='admin'?'block':'none';
 });
 const mpwBtn=$('maidPwBtn');if(mpwBtn)mpwBtn.style.display=S.role==='maid'?'block':'none';
@@ -292,6 +345,7 @@ const _preP=S.role==='admin'?_loadAdminPre():null;
 const _roomsP=loadRooms();
 if(_preP){const _ok=await _preP;if(!_ok)setTimeout(function(){if(S.role==='admin')_loadAdminPre();},5000);}
 await _roomsP;
+if(S.role==='maid'){_dpAt=0;loadDailyPlan();}
 if(S.role==='admin'){renderCheckinSync();renderAutoHealth();}
 hideLoad();
 _syncStart();
@@ -1095,7 +1149,19 @@ function render(){
 
     const sortFn=(a,b)=>String(a.roomNo).localeCompare(String(b.roomNo),'ko',{numeric:true});
     const rank={cleaning:0,uncleaned:1,inspection:2};
-    const pending=rooms.filter(r=>r.status!=='vacant').sort((a,b)=>((rank[a.status]===undefined?3:rank[a.status])-(rank[b.status]===undefined?3:rank[b.status]))||sortFn(a,b));
+    const rk=r=>rank[r.status]===undefined?3:rank[r.status];
+    /* 정렬: 정비중(손대고 있는 객실) 먼저 → 오늘 계획 순서(당일 회전→퇴실→점검만) → 계획 없는 객실은 기존 규칙 */
+    const ordOf=r=>dpOrder(dpGet(r.roomNo));
+    const planSort=(a,b)=>{
+      const ca=a.status==='cleaning'?0:1,cb=b.status==='cleaning'?0:1;
+      if(ca!==cb)return ca-cb;
+      const oa=ordOf(a),ob=ordOf(b);
+      if(oa&&ob&&oa!==ob)return oa-ob;
+      if(oa&&!ob)return -1;
+      if(!oa&&ob)return 1;
+      return (rk(a)-rk(b))||sortFn(a,b);
+    };
+    const pending=rooms.filter(r=>r.status!=='vacant').sort(planSort);
     const done=rooms.filter(r=>r.status==='vacant').sort(sortFn);
     const total=rooms.length;
     const doneCount=done.length;
@@ -1117,8 +1183,10 @@ function render(){
     const rowBtn=function(room,isDone){
       const st=room.status==='cleaned'?'inspection':room.status;
       const b=document.createElement('button');
-      b.type='button';b.className='hk-row'+(isDone?' is-done':'');b.dataset.room=String(room.roomNo);
-      b.innerHTML='<span class="hk-row-no">'+esc(String(room.roomNo))+'</span><span class="hk-row-sub">'+esc(roomSub(room,true))+'</span><span class="hk-row-st '+st+'">'+(STATUS_ICON[st]||'')+esc(stL(st))+'</span>';
+      const it=isDone?null:dpGet(room.roomNo);
+      const od=dpOrder(it);
+      b.type='button';b.className='hk-row'+(isDone?' is-done':'')+(od?' has-ord':'')+(it&&DP_KIND_KEY[it.kind]?' has-kind':'');b.dataset.room=String(room.roomNo);
+      b.innerHTML=(od?'<span class="hk-ord" aria-label="'+esc(ms('ord',od))+'">'+od+'</span>':'')+'<span class="hk-row-no">'+esc(String(room.roomNo))+'</span><span class="hk-row-sub">'+esc(roomSub(room,true))+'</span><span class="hk-row-st '+st+'">'+(it&&DP_KIND_KEY[it.kind]?dpKindTag(it)+'<span class="hk-st-in">'+(STATUS_ICON[st]||'')+esc(stL(st))+'</span>':(STATUS_ICON[st]||'')+esc(stL(st)))+'</span>';
       const no=String(room.roomNo);
       b.onclick=function(){openRoom(no);};
       return b;
@@ -1131,9 +1199,11 @@ function render(){
       const card=document.createElement('div');
       card.className='hk-next';
       const ctaLabel=nst==='uncleaned'?ms('start'):(nst==='cleaning'?ms('finish'):ms('inspect'));
+      const nit=dpGet(nno),nod=dpOrder(nit);
+      const nplan=(nit&&DP_KIND_KEY[nit.kind])?'<div class="hk-next-plan">'+dpKindTag(nit)+(nod?'<span class="hk-next-ord">'+esc(ms('ord',nod))+'</span>':'')+'</div>':'';
       card.innerHTML=
         '<div class="hk-next-top"><span class="hk-next-label">'+esc(ms('next'))+'</span>'+chip(nst)+'</div>'+
-        '<div><div class="hk-next-no">'+esc(nno)+'</div><div class="hk-next-sub">'+esc(roomSub(nx))+'</div></div>'+
+        '<div><div class="hk-next-no">'+esc(nno)+'</div><div class="hk-next-sub">'+esc(roomSub(nx))+'</div>'+nplan+'</div>'+
         '<button type="button" class="hk-cta" id="hkCta"><span>'+esc(ctaLabel)+'</span></button>'+
         '<button type="button" class="hk-detail-link" id="hkDetail">'+esc(ms('detail'))+'</button>';
       grid.appendChild(card);
